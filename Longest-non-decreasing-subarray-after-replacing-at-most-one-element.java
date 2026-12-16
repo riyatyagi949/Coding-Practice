@@ -39,43 +39,30 @@
 class Solution {
     public int longestSubarray(int[] nums) {
         int n = nums.length;
-        if (n <= 2) {
-            return n;
-        }
+        int prevSubarrayLen = 0;
+        int i = 0;
+        int result = 1;
 
-        // endLen[i]: length of longest non-decreasing subarray ending at i
-        int[] endLen = new int[n];
-        endLen[0] = 1;
-        int ans = 1;
-      
-        for (int i = 1; i < n; i++) {
-            endLen[i] = (nums[i] >= nums[i - 1]) ? endLen[i - 1] + 1 : 1;
-            if (endLen[i] > ans) {
-                ans = endLen[i];
+        while (i < n) {
+            int j = i;
+            while (j + 1 < n && nums[j] <= nums[j + 1])
+                j++;
+
+            int len = j - i + 1;
+
+            result = Math.max(result, Math.min(len + 1, n));
+
+            if (i >= 2) {
+                boolean changeLeft = (nums[i - 2] <= nums[i]);
+                boolean changeCurr = (i + 1 < n) && (nums[i - 1] <= nums[i + 1]);
+
+                if (changeLeft || changeCurr) {
+                    result = Math.max(result, prevSubarrayLen + len);
+                }
             }
+            prevSubarrayLen = len;
+            i = j + 1;
         }
-
-        // startLen[i]: length of longest non-decreasing subarray starting at i
-        int[] startLen = new int[n];
-        startLen[n - 1] = 1;
-        for (int i = n - 2; i >= 0; i--) {
-            startLen[i] = (nums[i] <= nums[i + 1]) ? startLen[i + 1] + 1 : 1;
-        }
-
-        for (int i = 0; i < n; i++) {
-            int leftRun = (i > 0) ? endLen[i - 1] : 0;
-            int rightRun = (i + 1 < n) ? startLen[i + 1] : 0;
-
-            // Replace nums[i] to extend left run or right run
-            ans = Math.max(ans, leftRun + 1);
-            ans = Math.max(ans, rightRun + 1);
-
-            // Replace nums[i] to bridge left run and right run when compatible
-            if (i > 0 && i + 1 < n && nums[i - 1] <= nums[i + 1]) {
-                ans = Math.max(ans, leftRun + 1 + rightRun);
-            }
-        }
-
-        return ans;
+         return result;
     }
 }
